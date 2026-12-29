@@ -6,6 +6,7 @@ config file.
 | Variable | Default | Meaning |
 |---|---|---|
 | `DEFERLOOM_DB` | `~/.deferloom/deferloom.db` | SQLite database path |
+| `DEFERLOOM_POLL` | `0.25` | Worker poll interval in seconds |
 
 Every subcommand also accepts `--db` to override the path for a single
 invocation, which wins over the environment variable:
