@@ -47,3 +47,13 @@ def test_retrying_zero_retries_runs_once():
 
 def test_retrying_zero_retries_success():
     assert retrying(lambda: 7, retries=0)() == 7
+
+
+def test_retrying_preserves_metadata():
+    def sample(a, b=2):
+        """Add two numbers."""
+        return a + b
+
+    wrapped = retrying(sample, retries=1, backoff=Backoff(base=0.0, jitter=0.0))
+    assert wrapped.__name__ == "sample"
+    assert wrapped.__doc__ == "Add two numbers."

@@ -1,6 +1,7 @@
 """Retry policies with exponential backoff and jitter."""
 from __future__ import annotations
 
+import functools
 import random
 import time
 from dataclasses import dataclass
@@ -25,6 +26,7 @@ def retrying(fn, *, retries: int = 3, backoff: Backoff | None = None):
     if retries < 1:
         retries = 1
 
+    @functools.wraps(fn)
     def wrapper(*args, **kwargs):
         last = None
         for attempt in range(1, retries + 1):
@@ -36,5 +38,4 @@ def retrying(fn, *, retries: int = 3, backoff: Backoff | None = None):
                     time.sleep(backoff.delay_for(attempt))
         raise last
 
-    wrapper.__name__ = getattr(fn, "__name__", "wrapper")
     return wrapper
