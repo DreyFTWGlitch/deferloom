@@ -23,6 +23,9 @@ def main(argv=None) -> int:
 
     args = parser.parse_args(argv)
 
+    if args.cmd == "prune" and args.days < 0:
+        parser.error("--days must be zero or greater")
+
     from .store import get_store
     store = get_store(args.db)
 
