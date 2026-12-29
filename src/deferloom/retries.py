@@ -22,6 +22,8 @@ class Backoff:
 def retrying(fn, *, retries: int = 3, backoff: Backoff | None = None):
     """Wrap a sync function so transient failures retry with backoff."""
     backoff = backoff or Backoff()
+    if retries < 1:
+        retries = 1
 
     def wrapper(*args, **kwargs):
         last = None

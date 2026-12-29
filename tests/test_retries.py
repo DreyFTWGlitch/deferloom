@@ -31,3 +31,19 @@ def test_retrying_gives_up():
 
     with pytest.raises(RuntimeError):
         retrying(always, retries=2, backoff=Backoff(base=0.0, jitter=0.0))()
+
+
+def test_retrying_zero_retries_runs_once():
+    calls = {"n": 0}
+
+    def boom():
+        calls["n"] += 1
+        raise RuntimeError("x")
+
+    with pytest.raises(RuntimeError):
+        retrying(boom, retries=0, backoff=Backoff(base=0.0, jitter=0.0))()
+    assert calls["n"] == 1
+
+
+def test_retrying_zero_retries_success():
+    assert retrying(lambda: 7, retries=0)() == 7
