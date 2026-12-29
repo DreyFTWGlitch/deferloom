@@ -7,6 +7,14 @@ config file.
 |---|---|---|
 | `DEFERLOOM_DB` | `~/.deferloom/deferloom.db` | SQLite database path |
 
+Every subcommand also accepts `--db` to override the path for a single
+invocation, which wins over the environment variable:
+
+```bash
+deferloom status --db /var/lib/deferloom/prod.db
+deferloom prune --days 14 --db /var/lib/deferloom/prod.db
+```
+
 The store is created on first use. Point it at a network filesystem with
 care: SQLite locking over NFS is fragile; use a local path per worker and a
 shared one only on the same host.
