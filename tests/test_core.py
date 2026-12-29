@@ -54,3 +54,9 @@ def test_delay_accepts_kwargs():
     assert task.args == ("bob",)
     assert task.kwargs == {"punctuation": "!"}
     assert task.state == "pending"
+
+
+def test_package_root_exports():
+    from deferloom import Backoff, enqueue, get_store, retrying
+    assert callable(retrying) and callable(enqueue) and callable(get_store)
+    assert Backoff().base == 0.5
