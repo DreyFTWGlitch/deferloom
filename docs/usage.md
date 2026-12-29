@@ -51,6 +51,27 @@ Two modes:
    sched.stop()
    ```
 
+## Async tasks
+
+Task functions may be coroutines. The scheduler detects them and runs each
+on its own event loop via `asyncio.run()`, so `await` works as usual:
+
+```python
+from deferloom import defer
+
+@defer(queue="io")
+async def fetch(url):
+    async with httpx.AsyncClient() as client:
+        r = await client.get(url)
+        return r.status_code
+
+task = fetch.delay("https://example.com")
+task.result_value(timeout=30)   # works the same for async tasks
+```
+
+Sync functions keep running in the worker thread; the two styles can mix
+freely across queues.
+
 ## Cron schedules
 
 ```python
