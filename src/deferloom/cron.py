@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from typing import Callable, Optional
 
 
@@ -37,16 +38,12 @@ class Cron:
     def next_after(self, ts: Optional[float] = None) -> float:
         """Next timestamp (second granularity) matching the schedule."""
         ts = ts if ts is not None else time.time()
-        t = time.localtime(ts + 1)
-        # walk forward minute by minute; schedules are coarse enough for this
-        t = t[:0] + (t.tm_min + 1 if t.tm_min < 59 else 0,) + t[3:]
+        t = datetime.fromtimestamp(ts + 1).replace(second=0, microsecond=0)
+        t += timedelta(minutes=1)
         for _ in range(60 * 24 * 40):  # up to 40 days ahead
-            t = time.strptime(time.ctime(time.mktime(t)), "%a %b %d %H:%M:%S %Y")
-            if self.matches(t):
-                return time.mktime(t)
-            t = t[:0] + (t.tm_min + 1,) + t[3:] if t.tm_min < 59 else (
-                t[:0] + (0, t.tm_hour + 1) + t[4:] if t.tm_hour < 23 else t[:0] + (0, 0) + t[4:]
-            )
+            if self.matches(t.timetuple()):
+                return t.timestamp()
+            t += timedelta(minutes=1)
         raise ValueError("no matching time within 40 days")
 
 

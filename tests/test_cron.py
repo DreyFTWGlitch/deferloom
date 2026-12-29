@@ -33,3 +33,17 @@ def test_matches():
     assert c.matches(t)
     t2 = time.strptime("2026-06-16 06:30:00", "%Y-%m-%d %H:%M:%S")
     assert not c.matches(t2)
+
+
+def test_next_after_snaps_to_next_minute():
+    c = Cron.parse("* * * * *")
+    base = time.mktime(time.strptime("2026-06-15 10:00:00", "%Y-%m-%d %H:%M:%S"))
+    got = time.localtime(c.next_after(base))
+    assert (got.tm_hour, got.tm_min, got.tm_sec) == (10, 1, 0)
+
+
+def test_next_after_exact_time_same_day():
+    c = Cron.parse("30 6 * * *")
+    base = time.mktime(time.strptime("2026-06-15 05:59:59", "%Y-%m-%d %H:%M:%S"))
+    got = time.localtime(c.next_after(base))
+    assert (got.tm_hour, got.tm_min) == (6, 30)
