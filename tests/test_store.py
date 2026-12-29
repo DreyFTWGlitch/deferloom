@@ -70,3 +70,30 @@ def test_mark_done_payload_roundtrip(store):
     t2 = store.insert("none", "[]", "{}", run_at=time.time() - 1)
     store.mark_done(t2.id, None)
     assert store.get(t2.id).result is None
+
+
+def test_prune_removes_finished_tasks(store):
+    import time as _time
+    old = _time.time() - 10 * 86400
+    t1 = store.insert("done-task", "[]", "{}", run_at=old)
+    store.mark_done(t1.id, 1)
+    t2 = store.insert("failed-task", "[]", "{}", run_at=old)
+    store.mark_failed(t2.id, "boom")
+    t3 = store.insert("pending-task", "[]", "{}", run_at=old)
+    # backdate updated_at so prune's cutoff actually catches them
+    with store._write_lock:
+        store._conn.execute("UPDATE tasks SET updated_at=?", (old,))
+        store._conn.commit()
+    # prune deletes done/dead only; failed and pending survive the cutoff
+    n = store.prune(old + 86400)
+    assert n == 1
+    assert store.get(t1.id) is None
+    assert store.get(t2.id) is not None
+    assert store.get(t3.id) is not None
+
+
+def test_prune_keeps_recent_tasks(store):
+    t = store.insert("recent", "[]", "{}", run_at=time.time())
+    store.mark_done(t.id, "x")
+    assert store.prune(time.time() - 86400) == 0
+    assert store.get(t.id) is not None
