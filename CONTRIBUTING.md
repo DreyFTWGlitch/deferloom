@@ -8,7 +8,8 @@ Thanks for considering a contribution!
 git clone https://github.com/DreyFTWGlitch/deferloom
 cd deferloom
 python -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate        # Linux/macOS
+# .venv\Scripts\activate         # Windows (cmd/PowerShell)
 pip install -e ".[dev]"
 ```
 
