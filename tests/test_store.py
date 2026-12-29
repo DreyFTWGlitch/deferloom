@@ -45,3 +45,28 @@ def test_mark_done_non_json_result(store):
     got = store.get(t.id)
     assert got.state == "done"
     assert "<Widget>" in got.result
+
+
+def test_count_state_tracks_transitions(store):
+    store.insert("a", "[]", "{}", run_at=time.time() - 1)
+    store.insert("b", "[]", "{}", run_at=time.time() - 1)
+    assert store.count_state("pending") == 2
+    task = store.claim_next("default")
+    assert store.count_state("pending") == 1
+    assert store.count_state("running") == 1
+    store.mark_done(task.id, {"v": 42})
+    assert store.count_state("done") == 1
+    assert store.count_state("running") == 0
+
+
+def test_mark_done_payload_roundtrip(store):
+    t = store.insert("payload", "[]", "{}", run_at=time.time() - 1)
+    payload = {"num": 1, "text": "x", "list": [1, 2], "nested": {"k": True}}
+    store.mark_done(t.id, payload)
+    import json
+    got = json.loads(store.get(t.id).result)
+    assert got == payload
+    # None results stay NULL, not the string "null"
+    t2 = store.insert("none", "[]", "{}", run_at=time.time() - 1)
+    store.mark_done(t2.id, None)
+    assert store.get(t2.id).result is None
