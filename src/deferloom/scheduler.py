@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import concurrent.futures
+import os
 import threading
 import time
 from typing import Optional
@@ -13,6 +14,18 @@ from .store import get_store
 POLL_INTERVAL = 0.25
 
 
+def _poll_interval_from_env(default: float = POLL_INTERVAL) -> float:
+    """Poll interval from DEFERLOOM_POLL (seconds), with fallbacks."""
+    raw = os.environ.get("DEFERLOOM_POLL")
+    if not raw:
+        return default
+    try:
+        value = float(raw)
+    except ValueError:
+        return default
+    return value if value > 0 else default
+
+
 class Scheduler:
     """Runs deferred tasks, either in-process or against a shared SQLite store.
 
@@ -20,9 +33,9 @@ class Scheduler:
     `run_async()`.
     """
 
-    def __init__(self, queue: str = "default", poll_interval: float = POLL_INTERVAL):
+    def __init__(self, queue: str = "default", poll_interval: Optional[float] = None):
         self.queue = queue
-        self.poll_interval = poll_interval
+        self.poll_interval = poll_interval if poll_interval is not None else _poll_interval_from_env()
         self._stop = threading.Event()
         self._thread: Optional[threading.Thread] = None
 
