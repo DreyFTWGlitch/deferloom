@@ -101,7 +101,7 @@ def defer(fn: Optional[Callable] = None, *, name: Optional[str] = None,
         def wrapper(*args, **kwargs):
             return spec.fn(*args, **kwargs)
 
-        def delay(args=(), kwargs=None):
+        def delay(*args, **kwargs):
             return enqueue(spec.name, args=args, kwargs=kwargs)
 
         wrapper.delay = delay

@@ -21,7 +21,7 @@ def test_defer_registers_and_delays():
         return a + b
 
     assert get_spec("add").name == "add"
-    task = add.delay(args=(2, 3))
+    task = add.delay(2, 3)
     assert task.state == "pending"
     store = get_store()
     assert store.count_state("pending") == 1
@@ -43,3 +43,14 @@ def test_custom_name_and_queue():
     spec = get_spec("heavy")
     assert spec.queue == "bulk"
     assert spec.retries == 1
+
+
+def test_delay_accepts_kwargs():
+    @defer
+    def greet(name, punctuation="."):
+        return f"hi {name}{punctuation}"
+
+    task = greet.delay("bob", punctuation="!")
+    assert task.args == ("bob",)
+    assert task.kwargs == {"punctuation": "!"}
+    assert task.state == "pending"
