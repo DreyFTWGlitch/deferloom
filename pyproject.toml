@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "deferloom"
-version = "0.5.0"
+version = "1.0.0"
 description = "Deferred job execution for Python: decorate a function, run it later, survive restarts."
 readme = "README.md"
 license = {text = "MIT"}
