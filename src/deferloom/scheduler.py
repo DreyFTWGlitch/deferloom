@@ -25,8 +25,6 @@ class Scheduler:
         self.poll_interval = poll_interval
         self._stop = threading.Event()
         self._thread: Optional[threading.Thread] = None
-        self._waiters: dict[int, asyncio.Future] = {}
-        self._loop: Optional[asyncio.AbstractEventLoop] = None
 
     def start(self) -> None:
         self._stop.clear()
@@ -53,12 +51,6 @@ class Scheduler:
                 store.mark_done(task.id, result)
             except Exception as exc:  # noqa: BLE001
                 store.mark_failed(task.id, repr(exc))
-            self._resolve_waiter(task.id)
-
-    def _resolve_waiter(self, task_id: int) -> None:
-        fut = self._waiters.pop(task_id, None)
-        if fut and not fut.done() and self._loop:
-            self._loop.call_soon_threadsafe(fut.set_result, None)
 
 
 def wait_for_task(task_id: int, timeout: Optional[float] = None):
