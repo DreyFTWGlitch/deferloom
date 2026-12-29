@@ -90,7 +90,7 @@ class Store:
                 "SELECT * FROM tasks WHERE id=?", (row["id"],)).fetchone())
 
     def mark_done(self, task_id: int, result) -> None:
-        payload = json.dumps(result) if result is not None else None
+        payload = json.dumps(result, default=str) if result is not None else None
         with self._write_lock:
             self._conn.execute(
                 "UPDATE tasks SET state='done', result=?, updated_at=? WHERE id=?",

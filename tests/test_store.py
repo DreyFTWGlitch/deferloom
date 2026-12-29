@@ -33,3 +33,15 @@ def test_mark_done_and_failed(store):
     t2 = store.insert("y", "[]", "{}", run_at=time.time() - 1)
     store.mark_failed(t2.id, "boom")
     assert store.get(t2.id).error == "boom"
+
+
+def test_mark_done_non_json_result(store):
+    class Widget:
+        def __repr__(self):
+            return "<Widget>"
+
+    t = store.insert("x", "[]", "{}", run_at=time.time() - 1)
+    store.mark_done(t.id, Widget())
+    got = store.get(t.id)
+    assert got.state == "done"
+    assert "<Widget>" in got.result
