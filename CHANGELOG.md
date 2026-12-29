@@ -1,5 +1,20 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- `delay()` accepts keyword arguments directly: `task.delay(user_id=7)` works alongside `task.delay(kwargs={...})`.
+- `retrying()` with `retries=0` no longer crashes with `None`; retries below 1 now means a single attempt.
+- `Store.mark_done()` serializes non-JSON results with `default=str` instead of raising.
+- `Cron.next_after()` rewritten on `datetime`: fixes the hour carry when crossing minute 59 and drops the locale-dependent `ctime` roundtrip.
+- `retrying()` preserves the wrapped function's metadata via `functools.wraps`.
+- `deferloom prune --days` rejects negative values instead of deleting everything.
+
+### Changed
+
+- `enqueue`, `retrying`, `Backoff` and `get_store` are exported from the package root.
+
 ## [1.0.0] - 2026-09-06
 
 - Stable task semantics: `pending -> running -> done|failed|dead`.
